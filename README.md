@@ -37,6 +37,12 @@ La demo está en GitHub Pages, que no ejecuta PHP. Ahí el formulario simula la 
 
 ![Lista de confirmados con total, búsqueda y tabla](capturas/lista.png)
 
+## En el celular
+
+| Portada | Cuenta regresiva | Itinerario en curso | Confirmación |
+|---|---|---|---|
+| ![Portada en celular](capturas/movil-portada.png) | ![Cuenta regresiva en celular](capturas/movil-contador.png) | ![Itinerario en curso en celular](capturas/movil-itinerario.png) | ![Formulario en celular](capturas/movil-confirmacion.png) |
+
 ## Cómo funciona el backend
 
 El formulario envía un JSON por `POST` a `api/rsvp.php`, que sigue este orden:
