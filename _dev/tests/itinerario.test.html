@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Pruebas · itinerario</title>
+  <style>
+    body { margin: 0; padding: 16px; background: #F6F3F7; color: #3E3145; font: 15px/1.5 system-ui, sans-serif; }
+    h1 { font-size: 1.25rem; }
+    li { margin-block: 2px; }
+    .ok { color: #1E6B3A; }
+    .falla { color: #A3122A; font-weight: 600; }
+    pre { margin: 0 0 0 1.5em; white-space: pre-wrap; }
+  </style>
+</head>
+<body>
+  <h1>Pruebas de itinerario.js</h1>
+  <p id="resumen">Corriendo…</p>
+  <ol id="resultados"></ol>
+
+  <script type="module">
+    // Abrir con el servidor local: http://localhost:8000/_dev/tests/itinerario.test.html
+    // Usa el itinerario real de config.js (Misa 19:00, Inicio de fiesta 20:00,
+    // Comida 20:15, Vals 21:30; fin 02:00).
+    import config from '../../assets/js/config.js';
+    import { calcularEstados, formatoFalta } from '../../assets/js/itinerario.js';
+    import { inicioDelDia } from '../../assets/js/tiempo.js';
+
+    const momentos = config.itinerario
+      .map((m) => ({ id: m.id, inicio: Date.parse(m.inicio) }))
+      .sort((a, b) => a.inicio - b.inicio);
+    const limites = {
+      inicioDia: inicioDelDia(config.itinerario[0].inicio, config),
+      fin: Date.parse(config.evento.fin),
+    };
+    const en = (fechaHora) => Date.parse(`${fechaHora}${config.offset}`);
+    const dia = (hora) => en(`2027-10-16T${hora}`);
+
+    /** "misa:siguiente(2:00 h) recepcion:proximo …" */
+    function resumen(ahora) {
+      return calcularEstados(momentos, ahora, limites)
+        .map((e) => `${e.id}:${e.estado}${e.faltan !== undefined ? `(${formatoFalta(e.faltan)})` : ''}`)
+        .join(' ');
+    }
+
+    const casos = [
+      // Ejemplos de la fase 5
+      ['17:00 → siguiente misa, faltan 2:00 h', resumen(dia('17:00')),
+        'misa:siguiente(2:00 h) recepcion:proximo cena:proximo vals:proximo'],
+      ['19:30 → misa en curso, siguiente fiesta, faltan 30 min', resumen(dia('19:30')),
+        'misa:en-curso recepcion:siguiente(30 min) cena:proximo vals:proximo'],
+      ['20:05 → fiesta en curso, siguiente comida, faltan 10:00', resumen(dia('20:05')),
+        'misa:completado recepcion:en-curso cena:siguiente(10:00) vals:proximo'],
+      ['20:30 → comida en curso, siguiente vals, faltan 1:00 h', resumen(dia('20:30')),
+        'misa:completado recepcion:completado cena:en-curso vals:siguiente(1:00 h)'],
+      ['22:00 → todo completado menos vals en curso', resumen(dia('22:00')),
+        'misa:completado recepcion:completado cena:completado vals:en-curso'],
+      // Bordes
+      ['antes del día → sin estados', resumen(en('2027-10-15T23:59:59')),
+        'misa:sin-estado recepcion:sin-estado cena:sin-estado vals:sin-estado'],
+      ['medianoche del día → ya hay estados', resumen(en('2027-10-16T00:00')),
+        'misa:siguiente(19:00 h) recepcion:proximo cena:proximo vals:proximo'],
+      ['19:00 exacto → misa en curso', resumen(dia('19:00')),
+        'misa:en-curso recepcion:siguiente(1:00 h) cena:proximo vals:proximo'],
+      ['01:59:59 del 17 → vals sigue en curso', resumen(en('2027-10-17T01:59:59')),
+        'misa:completado recepcion:completado cena:completado vals:en-curso'],
+      ['02:00 del 17 (evento.fin) → todo completado', resumen(en('2027-10-17T02:00')),
+        'misa:completado recepcion:completado cena:completado vals:completado'],
+      // Formato de "Faltan"
+      ['formato 1:30 h', formatoFalta(90 * 60e3), '1:30 h'],
+      ['formato 59:59 → 1:00 h (redondea arriba)', formatoFalta(3599e3), '1:00 h'],
+      ['formato 29:30 → 30 min', formatoFalta(1770e3), '30 min'],
+      ['formato 10:01 → 11 min', formatoFalta(601e3), '11 min'],
+      ['formato 10:00 → mm:ss', formatoFalta(600e3), '10:00'],
+      ['formato 9:59', formatoFalta(599e3), '9:59'],
+      ['formato 0.4 s → 0:01', formatoFalta(400), '0:01'],
+      ['formato negativo → 0:00', formatoFalta(-5000), '0:00'],
+    ];
+
+    const lista = document.getElementById('resultados');
+    let fallas = 0;
+    for (const [nombre, obtenido, esperado] of casos) {
+      const ok = obtenido === esperado;
+      if (!ok) fallas++;
+      const li = document.createElement('li');
+      li.className = ok ? 'ok' : 'falla';
+      li.textContent = `${ok ? '✔' : '✘'} ${nombre}`;
+      if (!ok) {
+        const pre = document.createElement('pre');
+        pre.textContent = `esperado: ${esperado}\nobtenido: ${obtenido}`;
+        li.append(pre);
+      }
+      lista.append(li);
+      console[ok ? 'log' : 'error'](`${ok ? '✔' : '✘'} ${nombre}`, ok ? '' : { esperado, obtenido });
+    }
+    const texto = `${casos.length - fallas} de ${casos.length} pruebas pasan`;
+    document.getElementById('resumen').textContent = texto;
+    document.title = fallas ? `✘ ${texto}` : `✔ ${texto}`;
+    console.log(texto);
+  </script>
+</body>
+</html>
