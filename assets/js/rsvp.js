@@ -54,6 +54,7 @@ export function iniciarRsvp(config) {
   poner('cerrado-titulo', textos.cerrado.titulo);
   poner('cerrado-texto', textos.cerrado.texto.replace('{fecha}', formatoFechaLarga(textos.fechaLimite, config.zonaHoraria)));
   poner('otra-persona', textos.otraPersona);
+  if (textos.demo) tarjeta.querySelector('[data-dato="rsvpNota"]').textContent = textos.notaDemo;
 
   const guardado = leerGuardado();
   if (guardado) mostrarGracias(guardado, false);
@@ -157,7 +158,7 @@ export function iniciarRsvp(config) {
     try {
       const corte = new AbortController();
       const temporizador = setTimeout(() => corte.abort(), TIEMPO_MAX);
-      respuesta = await fetch(textos.endpoint, {
+      respuesta = textos.demo ? await respuestaDemo(datos) : await fetch(textos.endpoint, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
         body: JSON.stringify(datos),
@@ -256,6 +257,12 @@ export function iniciarRsvp(config) {
     const el = tarjeta.querySelector(`[data-texto="${clave}"]`);
     if (el) el.textContent = texto;
   }
+}
+
+/** Demo sin servidor: la misma respuesta que daría la API a una confirmación nueva. */
+async function respuestaDemo({ nombre }) {
+  await new Promise((listo) => setTimeout(listo, 700));
+  return new Response(JSON.stringify({ ok: true, actualizado: false, nombre }), { status: 201 });
 }
 
 /** Espacios simples y sin orillas, como el servidor. */

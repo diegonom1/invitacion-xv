@@ -105,6 +105,9 @@ const config = {
   rsvp: {
     fechaLimite: '2027-10-15T23:59:59-06:00', // también la lee api/rsvp.php
     endpoint: 'api/rsvp.php',
+    // GitHub Pages no ejecuta PHP: ahí el formulario simula la respuesta y no envía nada.
+    demo: window.location.hostname.endsWith('.github.io'),
+    notaDemo: 'Esta es una demostración: lo que escribas no se envía a ningún servidor.',
     texto: 'Quiero celebrar este día contigo. Por favor, confirma tu asistencia aquí.',
     boleto: 'Los boletos para la fiesta se entregarán en la misa.',
     nota: 'Si vienen varias personas, cada una puede confirmar con su nombre.',

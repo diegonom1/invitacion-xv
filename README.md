@@ -4,6 +4,10 @@ Invitación web interactiva de XV años con confirmación de asistencia. Es una 
 
 > **Los datos personales se sustituyeron por datos de ejemplo.** Los nombres, lugares, fechas, enlaces de mapas y mensajes de este repositorio son ficticios. La canción original se cambió por una melodía de relleno.
 
+**[Ver la demo](https://diegonom1.github.io/invitacion-xv/)** · [Ver el itinerario durante el evento](https://diegonom1.github.io/invitacion-xv/?now=2027-10-16T19:30)
+
+La demo está en GitHub Pages, que no ejecuta PHP. Ahí el formulario simula la respuesta y no envía los datos. La lista privada solo funciona al correr el proyecto con PHP y MySQL.
+
 ## Funciones
 
 - **Animación de apertura:** un sobre con sello de cera que se rompe al tocarlo. La tarjeta sale, vuelan mariposas y empieza la música.
@@ -136,7 +140,7 @@ Después abre:
 - Pruebas del itinerario: <http://localhost:8000/_dev/tests/itinerario.test.html>
 - Simular la noche del evento: <http://localhost:8000/?now=2027-10-16T19:30>
 
-El servidor de PHP es solo para desarrollo e ignora los `.htaccess`. Antes de publicar, pon `permitirNowDebug: false` en `assets/js/config.js`, cambia las direcciones `example.com` de `index.html` por las tuyas y no subas `_dev/` ni `sql/`.
+El servidor de PHP es solo para desarrollo e ignora los `.htaccess`. Antes de publicar, pon `permitirNowDebug: false` en `assets/js/config.js`, cambia las direcciones `diegonom1.github.io` de `index.html` por las tuyas y no subas `_dev/` ni `sql/`.
 
 ## Personalizarla
 
