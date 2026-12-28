@@ -1,0 +1,190 @@
+/* ==========================================================================
+   animaciones.css — keyframes CSS (fondo y aleteo). Solo transform/opacity.
+   El vuelo de las mariposas y el scroll van con GSAP.
+   ========================================================================== */
+
+/* --- Fondo: manchas que derivan muy lento (20–40 s) ---------------------- */
+
+.fondo__mancha--1 { animation: deriva-1 34s ease-in-out infinite alternate; }
+.fondo__mancha--2 { animation: deriva-2 26s ease-in-out infinite alternate; }
+.fondo__mancha--3 { animation: deriva-3 40s ease-in-out infinite alternate; }
+.fondo__mancha--4 { animation: deriva-4 22s ease-in-out infinite alternate; }
+
+@keyframes deriva-1 {
+  from { transform: translate3d(0, 0, 0) scale(1); }
+  to   { transform: translate3d(18vw, 12vh, 0) scale(1.15); }
+}
+@keyframes deriva-2 {
+  from { transform: translate3d(0, 0, 0) scale(1.1); }
+  to   { transform: translate3d(-22vw, 18vh, 0) scale(0.9); }
+}
+@keyframes deriva-3 {
+  from { transform: translate3d(0, 0, 0) scale(0.95); }
+  to   { transform: translate3d(25vw, -20vh, 0) scale(1.2); }
+}
+@keyframes deriva-4 {
+  from { transform: translate3d(0, 0, 0) scale(1); }
+  to   { transform: translate3d(-15vw, -14vh, 0) scale(1.25); }
+}
+
+/* --- Aleteo --------------------------------------------------------------- */
+/* Duración y desfase por mariposa: --aleteo-dur (0.6–1.2 s), --aleteo-retraso.
+   Se escalan los <div> de cada ala (ver componentes.css), no el SVG por
+   dentro. El ala derecha va unas centésimas atrás: se ve menos mecánico. */
+
+.mariposa__parte--izq,
+.mariposa__parte--der {
+  animation: aleteo var(--aleteo-dur, 0.9s) ease-in-out infinite;
+  animation-delay: var(--aleteo-retraso, 0s);
+}
+.mariposa__parte--der {
+  animation-delay: calc(var(--aleteo-retraso, 0s) + 0.04s);
+}
+
+@keyframes aleteo {
+  0%, 100% { transform: scaleX(1); }
+  50%      { transform: scaleX(0.3); }
+}
+
+/* Posada: aleteo lento y corto, como respirando. */
+.mariposa--posada .mariposa__parte--izq,
+.mariposa--posada .mariposa__parte--der {
+  animation-name: aleteo-posada;
+  animation-duration: 2.6s;
+}
+
+@keyframes aleteo-posada {
+  0%, 100% { transform: scaleX(1); }
+  50%      { transform: scaleX(0.7); }
+}
+
+/* --- Sobre: invitación a tocar ------------------------------------------- */
+
+.sobre-cerrado .sobre__sello svg { animation: sello-latido 2.4s ease-in-out infinite; }
+.sobre-cerrado .sobre__toca { animation: toca-respira 2.4s ease-in-out infinite; }
+
+.sobre--abriendo .sobre__sello svg,
+.sobre--abriendo .sobre__toca { animation: none; }
+
+@keyframes sello-latido {
+  0%, 100% { transform: scale(1); }
+  50%      { transform: scale(1.05); }
+}
+@keyframes toca-respira {
+  0%, 100% { opacity: 1; }
+  50%      { opacity: 0.55; }
+}
+
+/* --- Hero: indicador de deslizar ---------------------------------------- */
+
+.hero__deslizar-linea::after { animation: deslizar 2.2s var(--ease-suave) infinite; }
+
+@keyframes deslizar {
+  from { transform: translateY(-14px); }
+  to   { transform: translateY(40px); }
+}
+
+/* --- Barra de accesos y botón de música --------------------------------- */
+/* visibility cambia al final al ocultar y al inicio al mostrar. */
+
+.js .barra {
+  transition:
+    opacity var(--dur-media) var(--ease-suave),
+    transform var(--dur-media) var(--ease-suave),
+    visibility 0s linear var(--dur-media);
+}
+.js.invitacion-abierta.barra-visible .barra { transition-delay: 0s; }
+
+.musica {
+  transition:
+    transform var(--dur-rapida) var(--ease-suave),
+    opacity var(--dur-rapida) var(--ease-suave),
+    translate var(--dur-media) var(--ease-suave);
+}
+
+/* --- Botón de música ----------------------------------------------------- */
+
+/* Entra (sube con fundido) cuando el sobre terminó de abrirse. */
+.invitacion-abierta .musica { animation: musica-aparece var(--dur-media) var(--ease-suave) backwards; }
+
+@keyframes musica-aparece {
+  from { opacity: 0; transform: translateY(8px); }
+  to   { opacity: 1; transform: none; }
+}
+
+/* Ecualizador */
+
+.musica--sonando .musica__eq i { animation: eq 0.9s ease-in-out infinite alternate; }
+.musica__eq i:nth-child(2) { animation-delay: -0.3s; animation-duration: 0.7s; }
+.musica__eq i:nth-child(3) { animation-delay: -0.6s; animation-duration: 1.1s; }
+.musica__eq i:nth-child(4) { animation-delay: -0.15s; animation-duration: 0.8s; }
+
+@keyframes eq {
+  from { transform: scaleY(0.25); }
+  to   { transform: scaleY(1); }
+}
+
+/* --- Itinerario ----------------------------------------------------------- */
+
+.itinerario[open]::backdrop { animation: velo-entra var(--dur-media) ease both; }
+.itinerario--cerrando::backdrop { animation: velo-sale 350ms ease both; }
+
+@keyframes velo-entra { from { opacity: 0; } }
+@keyframes velo-sale  { to   { opacity: 0; } }
+
+/* Pulso del momento en curso: un anillo que crece y se desvanece. */
+.momento[data-estado="en-curso"] .momento__punto::after {
+  animation: pulso 2.4s ease-out infinite;
+}
+@keyframes pulso {
+  from { transform: scale(1); opacity: 0.7; }
+  to   { transform: scale(1.7); opacity: 0; }
+}
+
+/* --- Formulario: indicador de envío ------------------------------------- */
+
+.rsvp--enviando .rsvp__girando { animation: girar 0.8s linear infinite; }
+@keyframes girar { to { transform: rotate(360deg); } }
+
+/* --- Pestaña oculta: pausar todo lo CSS (main.js pone la clase) ---------- */
+
+.pestana-oculta *,
+.pestana-oculta *::before,
+.pestana-oculta *::after {
+  animation-play-state: paused !important;
+}
+
+/* --- Movimiento reducido: sin deriva, sin aleteo, sin vuelo -------------- */
+
+@media (prefers-reduced-motion: reduce) {
+  .fondo__mancha,
+  .mariposa__parte,
+  .musica,
+  .sobre__sello svg,
+  .sobre__toca,
+  .musica__eq i,
+  .momento__punto::after,
+  .rsvp__girando,
+  .hero__deslizar-linea::after {
+    animation: none !important;
+  }
+  /* Indicador quieto: el trazo a media línea. */
+  .hero__deslizar-linea::after { transform: translateY(13px); }
+
+  /* Barra y música: solo fundido, sin desplazamiento. */
+  .js .barra { transform: none; }
+  .musica { transition: opacity var(--dur-rapida) linear; }
+  .boton-principal { transition: none; }
+  .boton-principal:hover,
+  .barra__acceso:active,
+  .boton-principal:active { transform: none; }
+  /* Ecualizador quieto, con alturas distintas para que se lea como tal. */
+  .musica__eq i { transform: scaleY(0.6); }
+  .musica__eq i:nth-child(2) { transform: scaleY(1); }
+  .musica__eq i:nth-child(3) { transform: scaleY(0.4); }
+  .musica__eq i:nth-child(4) { transform: scaleY(0.8); }
+
+  .glass--boton { transition: opacity var(--dur-rapida) linear; }
+  .glass--boton:hover,
+  .glass--boton:active { transform: none; }
+}

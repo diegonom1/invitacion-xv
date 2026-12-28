@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 100 100" class="sello-svg" aria-hidden="true" focusable="false">
+  <!-- Sello de cera lila. Dos mitades recortadas por una grieta para "romperlo".
+       La inicial (#sello-inicial) la escribe sobre.js desde config.js. -->
+  <defs>
+    <radialGradient id="sello-cera" cx="42%" cy="38%" r="65%">
+      <stop offset="0" stop-color="#6E5C78"/>
+      <stop offset=".7" stop-color="#5E4D68"/>
+      <stop offset="1" stop-color="#4A3B53"/>
+    </radialGradient>
+    <clipPath id="sello-clip-izq">
+      <polygon points="-5,-5 50.8,-5 46.8,22 54.8,40 47.8,58 53.8,76 49.8,105 -5,105"/>
+    </clipPath>
+    <clipPath id="sello-clip-der">
+      <polygon points="50,-5 105,-5 105,105 49,105 53,76 47,58 54,40 46,22"/>
+    </clipPath>
+    <g id="sello-cuerpo">
+      <!-- cera con borde irregular -->
+      <path fill="url(#sello-cera)" d="M50 4c8 0 12 3 18 4.5 7 2 12 5 16.5 11 4.5 5.5 6 10 8 17 1.5 6 3 10 1.5 17-1.5 7.5-3.5 12-8 18-4 5.5-9 9-15.5 12C64 96 58 96.5 51 96.5c-7.5 0-12-1.5-18.5-4.5-6-3-10.5-6.5-14.5-12-4-5.5-7.5-10-9-17.5C7.5 56 6 51 7.5 44 9 37 11 32 15 26.5 19 21 23 16 29.5 12 36 8 42 4 50 4Z"/>
+      <!-- relieve: anillo prensado -->
+      <circle cx="50" cy="50" r="31" fill="none" stroke="#3E3145" stroke-opacity=".35" stroke-width="2"/>
+      <circle cx="50" cy="50" r="29.5" fill="none" stroke="#F6F3F7" stroke-opacity=".22" stroke-width="1"/>
+      <!-- brillo -->
+      <path fill="none" stroke="#F6F3F7" stroke-opacity=".28" stroke-width="2.5" stroke-linecap="round" d="M22 34c4-9 11-15 20-17.5"/>
+      <text id="sello-inicial" x="50" y="51" text-anchor="middle" dominant-baseline="central" font-family="'Pinyon Script', cursive" font-size="40" fill="#F6F3F7">V</text>
+    </g>
+  </defs>
+  <g class="sello__mitad sello__mitad--izq" clip-path="url(#sello-clip-izq)"><use href="#sello-cuerpo" xlink:href="#sello-cuerpo"/></g>
+  <g class="sello__mitad sello__mitad--der" clip-path="url(#sello-clip-der)"><use href="#sello-cuerpo" xlink:href="#sello-cuerpo"/></g>
+</svg>

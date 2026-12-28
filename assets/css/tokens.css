@@ -1,0 +1,163 @@
+/* ==========================================================================
+   tokens.css — variables de diseño. Todo lo demás debe usar estas variables.
+   ========================================================================== */
+
+/*
+  CONTRASTE WCAG 2.x (AA = 4.5:1 texto normal, 3:1 texto grande ≥ 24px o ≥ 18.66px bold)
+  Calculado con luminancia relativa sRGB. "Vidrio X% sobre Y" = blanco con
+  opacidad X compuesto sobre el color Y (peor caso: la mancha lila del fondo
+  justo detrás de la tarjeta, sin contar que el blur la aclara).
+
+  Texto ciruela #3E3145
+    sobre blanco-lila  #F6F3F7 ............ 11.03  ✔ AA/AAA
+    sobre lila-ceniza  #DED5E2 ............  8.51  ✔ AA/AAA
+    sobre lila-medio   #B09EB9 ............  4.88  ✔ AA (solo si es inevitable)
+    sobre blanco       #FFFFFF ............ 12.14  ✔ AA/AAA
+    sobre vidrio 72% / lila-ceniza #F6F3F7  11.03  ✔
+    sobre vidrio 72% / lila-medio  #E9E4EB   9.69  ✔
+
+  Texto lila-oscuro #6E5C78 (secundario)
+    sobre blanco-lila  #F6F3F7 ............  5.51  ✔ AA
+    sobre blanco       #FFFFFF ............  6.06  ✔ AA
+    sobre vidrio 72% / lila-ceniza #F6F3F7   5.51  ✔ AA
+    sobre vidrio 72% / lila-medio  #E9E4EB   4.84  ✔ AA
+    sobre vidrio 75% / lila-medio  #EBE7EE   4.96  ✔ AA  (móvil)
+    sobre vidrio 55% / lila-medio  #DBD3E0   4.16  ✘  → por eso --glass-bg usa 0.72
+    sobre lila-ceniza  #DED5E2 ............  4.25  ✘  → ahí usar ciruela
+    sobre lila-medio   #B09EB9 ............  2.43  ✘  → nunca
+
+  Texto blanco #FFFFFF (botones)
+    sobre ciruela      #3E3145 ............ 12.14  ✔ AA/AAA
+    sobre lila-oscuro  #6E5C78 ............  6.06  ✔ AA
+    sobre lila-medio   #B09EB9 ............  2.49  ✘  → nunca
+
+  Texto rojo de error #A3122A (solo dentro de .glass o sobre blanco)
+    sobre blanco       #FFFFFF ............  7.84  ✔ AA/AAA
+    sobre vidrio 82% / lila-medio  #E9E4EB   6.26  ✔ AA
+  Borde de campos lila-oscuro #6E5C78 sobre blanco: 6.06 (≥ 3:1 de WCAG 1.4.11) ✔
+
+  Lila-medio #B09EB9 como texto: ≤ 2.49 en cualquier fondo claro ✘.
+  Úsalo solo para elementos decorativos (líneas, mariposas, manchas, bordes).
+
+  REGLA PRÁCTICA (por las manchas del fondo, que llegan hasta lila-medio puro):
+  - Texto directamente sobre el fondo de la página → solo ciruela (peor caso 4.88 ✔).
+  - Texto secundario lila-oscuro → solo dentro de .glass (peor caso 4.84 ✔).
+*/
+
+:root {
+  /* --- Paleta base --- */
+  --color-blanco-lila: #F6F3F7;
+  --color-lila-ceniza: #DED5E2;
+  --color-lila-medio:  #B09EB9;
+
+  /* --- Texto --- */
+  --color-ciruela:     #3E3145;  /* texto principal */
+  --color-lila-oscuro: #6E5C78;  /* texto secundario */
+  --color-blanco:      #FFFFFF;
+
+  /* --- Roles semánticos --- */
+  --color-fondo:            var(--color-blanco-lila);
+  --color-texto:            var(--color-ciruela);
+  --color-texto-suave:      var(--color-lila-oscuro);
+  --color-acento:           var(--color-lila-medio);   /* solo decorativo */
+  --color-boton-fondo:      var(--color-ciruela);
+  --color-boton-texto:      var(--color-blanco);
+  --color-foco:             var(--color-ciruela);
+  --color-error:            #A3122A;  /* errores del formulario */
+
+  /* --- Mariposas --- */
+  --color-mariposa-trazo:   var(--color-ciruela);
+  --color-mariposa-relleno: rgba(176, 158, 185, 0.35); /* lila-medio 35% */
+
+  /* --- Vidrio (glassmorphism) --- */
+  --glass-bg:          rgba(255, 255, 255, 0.72);  /* ≥ 0.72 para que el texto secundario pase AA */
+  --glass-bg-fuerte:   rgba(255, 255, 255, 0.82);
+  --glass-bg-fallback: #FBFAFC;                     /* sin backdrop-filter */
+  --glass-borde:       rgba(255, 255, 255, 0.6);
+
+  --glass-brillo:      inset 0 1px 0 rgba(255, 255, 255, 0.85);  /* filo de luz superior */
+
+  /* --- Fondo: manchas lila difuminadas --- */
+  --color-mancha-1: rgba(222, 213, 226, 0.95);  /* lila-ceniza */
+  --color-mancha-2: rgba(176, 158, 185, 0.55);  /* lila-medio */
+  --color-mancha-3: rgba(176, 158, 185, 0.40);
+  --color-mancha-4: rgba(222, 213, 226, 0.80);
+
+  /* --- Capas --- */
+  --z-fondo:     0;
+  --z-mariposas: 1;
+  --z-contenido: 2;
+  --z-flotante:  20;  /* botón de música y barra de accesos */
+  --z-sobre:     30;
+
+  /* --- Blur --- */
+  --blur-sm: 8px;
+  --blur-md: 16px;
+  --blur-lg: 24px;
+  --blur-fondo: 60px;  /* manchas del fondo */
+
+  /* --- Radios --- */
+  --radius-sm:   8px;
+  --radius-md:   16px;
+  --radius-lg:   24px;
+  --radius-xl:   32px;
+  --radius-full: 999px;
+
+  /* --- Sombras (tinte ciruela, muy suaves) --- */
+  --shadow-sm: 0 2px 8px rgba(62, 49, 69, 0.06);
+  --shadow-md: 0 8px 24px rgba(62, 49, 69, 0.08);
+  --shadow-lg: 0 16px 48px rgba(62, 49, 69, 0.12);
+
+  /* --- Espacios (escala de 4px) --- */
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 24px;
+  --space-6: 32px;
+  --space-7: 48px;
+  --space-8: 64px;
+  --space-9: 96px;
+  --space-gutter: 16px;  /* margen lateral en móvil */
+  --ancho-contenido: 560px;
+  --barra-alto: 60px;    /* barra flotante inferior */
+
+  /* --- Tipografía (Google Fonts, máx. 3 familias) --- */
+  --font-titulo: 'Cormorant Garamond', 'Times New Roman', serif;
+  --font-texto:  'Jost', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --font-nombre: 'Pinyon Script', 'Cormorant Garamond', cursive;  /* solo nombre de la quinceañera */
+
+  --text-xs:   0.8125rem;                       /* 13px */
+  --text-sm:   0.9375rem;                       /* 15px */
+  --text-base: 1rem;                            /* 16px */
+  --text-lg:   1.25rem;                         /* 20px */
+  --text-xl:   clamp(1.5rem, 5vw, 2rem);
+  --text-2xl:  clamp(2rem, 8vw, 3rem);
+  --text-nombre: clamp(3rem, 15vw, 5.5rem);
+
+  --leading-tight: 1.15;
+  --leading-base:  1.6;
+  --tracking-amplio: 0.18em;  /* versalitas / etiquetas */
+
+  /* --- Movimiento --- */
+  --ease-suave: cubic-bezier(0.22, 1, 0.36, 1);
+  --dur-rapida: 200ms;
+  --dur-media:  500ms;
+  --dur-lenta:  900ms;
+
+  /* --- Mariposas --- */
+  --mariposa-desfase-x: -2.5px;  /* relleno desplazado del trazo, como en la referencia */
+  --mariposa-desfase-y: 2.5px;
+}
+
+/* Móvil: vidrio más ligero de calcular. Menos blur (es lo que más cuesta en
+   la GPU, y se recalcula en cada cuadro de scroll) y un poco más de blanco
+   para que siga leyéndose como vidrio esmerilado. Contraste: tabla de arriba. */
+@media (max-width: 767px) {
+  :root {
+    --glass-bg:        rgba(255, 255, 255, 0.75);
+    --glass-bg-fuerte: rgba(255, 255, 255, 0.85);
+    --blur-md: 10px;
+    --blur-lg: 12px;
+  }
+}

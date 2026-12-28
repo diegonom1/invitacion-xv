@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <!-- Monograma "V" de la invitación (fondo blanco-lila para verse en pestañas oscuras). -->
+  <circle cx="32" cy="32" r="31" fill="#F6F3F7"/>
+  <circle cx="32" cy="32" r="27" fill="none" stroke="#B09EB9" stroke-width="2"/>
+  <circle cx="32" cy="32" r="22.5" fill="none" stroke="#B09EB9" stroke-width="2"/>
+  <text x="32" y="43" text-anchor="middle" font-family="'Cormorant Garamond', Georgia, 'Times New Roman', serif"
+        font-size="32" font-style="italic" font-weight="500" fill="#3E3145">V</text>
+</svg>
