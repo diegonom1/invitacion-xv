@@ -170,3 +170,9 @@ Los nombres, fechas, lugares, textos e itinerario están en `assets/js/config.js
 ```bash
 node _dev/og/generar.mjs http://localhost:8000
 ```
+
+## Licencia
+
+El código de este proyecto se publica con la [licencia MIT](LICENSE).
+
+Los archivos de `assets/vendor/` (GSAP, ScrollTrigger y MotionPathPlugin) no están incluidos en ella: son de GreenSock y tienen [su propia licencia](https://gsap.com/standard-license).
