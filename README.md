@@ -4,6 +4,10 @@ Invitación web interactiva de XV años con confirmación de asistencia. Es una 
 
 > **Los datos personales se sustituyeron por datos de ejemplo.** Los nombres, lugares, fechas, enlaces de mapas y mensajes de este repositorio son ficticios. La canción original se cambió por una melodía de relleno.
 
+<p align="center">
+  <img src="capturas/apertura.gif" width="300" alt="El sobre se abre, sale la tarjeta y vuelan las mariposas">
+</p>
+
 **[Ver la demo](https://diegonom1.github.io/invitacion-xv/)** · [Ver el itinerario durante el evento](https://diegonom1.github.io/invitacion-xv/?now=2027-10-16T19:30)
 
 La demo está en GitHub Pages, que no ejecuta PHP. Ahí el formulario simula la respuesta y no envía los datos. La lista privada solo funciona al correr el proyecto con PHP y MySQL.
