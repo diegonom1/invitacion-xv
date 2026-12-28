@@ -1,0 +1,2 @@
+# Solo rsvp.php es público; api/lib/ tiene su propio .htaccess (Require all denied).
+Options -Indexes

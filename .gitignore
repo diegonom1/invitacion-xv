@@ -1,0 +1,43 @@
+# Credenciales: nunca al repo (ver config.example.php)
+config.php
+config.*.php
+!config.example.php
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+
+# Logs (logs/.htaccess sí se sube)
+*.log
+
+# Bases de datos, exportaciones y respaldos: pueden traer datos de invitados
+*.sql
+!sql/schema.sql
+*.sql.gz
+*.sqlite
+*.db
+*.csv
+*.xlsx
+*.bak
+*.old
+*.orig
+*~
+respaldos/
+backups/
+
+# Paquetes de despliegue
+dist/
+*.zip
+*.tar.gz
+
+# Dependencias, sistema y editores
+node_modules/
+.DS_Store
+Thumbs.db
+desktop.ini
+.directory
+.Trash-*
+*.swp
+.idea/
+.vscode/

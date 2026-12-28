@@ -1,0 +1,28 @@
+# .htaccess de la invitación (Apache o LiteSpeed).
+# Solo afecta a esta carpeta y a sus subcarpetas, nunca
+# al resto del sitio. Sin RewriteBase ni rutas absolutas.
+Options -Indexes
+DirectoryIndex index.html index.php
+
+# Credenciales, SQL, logs, Markdown y archivos ocultos (.git, .gitignore…):
+# nunca se sirven, aunque se suban por error.
+<FilesMatch "^(config.*\.php|.*\.(sql|log|md|sh)|\..*)$">
+  Require all denied
+</FilesMatch>
+
+# Compresión de texto (HTML, CSS, JS, SVG, JSON).
+<IfModule mod_deflate.c>
+  AddOutputFilterByType DEFLATE text/html text/css text/plain text/javascript application/javascript application/json image/svg+xml
+</IfModule>
+
+# Caché. HTML, CSS y JS no llevan versión en el nombre: el navegador los
+# revalida (304 si no cambiaron) para que una corrección se vea al instante.
+# Imágenes, íconos y la canción casi no cambian: 30 días.
+<IfModule mod_headers.c>
+  <FilesMatch "\.(html|css|js|json)$">
+    Header set Cache-Control "no-cache"
+  </FilesMatch>
+  <FilesMatch "\.(svg|png|jpg|jpeg|webp|ico|mp3)$">
+    Header set Cache-Control "public, max-age=2592000"
+  </FilesMatch>
+</IfModule>
