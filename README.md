@@ -21,16 +21,17 @@ La demo está en GitHub Pages, que no ejecuta PHP. Ahí el formulario simula la 
 
 ## Capturas
 
-<!-- Guarda las imágenes en capturas/ y cambia cada línea "Pendiente" por la imagen, por ejemplo:
-     ![Sobre cerrado](capturas/sobre.png) -->
-
-| Sobre de apertura | Portada | Itinerario |
+| Sobre de apertura | Portada | Cuenta regresiva |
 |---|---|---|
-| _Pendiente: `capturas/sobre.png`_ | _Pendiente: `capturas/portada.png`_ | _Pendiente: `capturas/itinerario.png`_ |
+| ![Sobre cerrado con sello de cera](capturas/sobre.png) | ![Portada con el nombre y la fecha](capturas/portada.png) | ![Cuenta regresiva y botón de calendario](capturas/contador.png) |
 
-| Confirmación | Lista privada |
-|---|---|
-| _Pendiente: `capturas/confirmacion.png`_ | _Pendiente: `capturas/lista.png`_ |
+| Ceremonia y fiesta | Itinerario | Confirmación |
+|---|---|---|
+| ![Tarjetas de la misa y la fiesta](capturas/eventos.png) | ![Panel del itinerario](capturas/itinerario.png) | ![Formulario de confirmación](capturas/confirmacion.png) |
+
+**Lista privada para la anfitriona** (con confirmaciones inventadas)
+
+![Lista de confirmados con total, búsqueda y tabla](capturas/lista.png)
 
 ## Cómo funciona el backend
 
@@ -89,6 +90,7 @@ El formulario incluye un campo oculto (`sitio_web`) que una persona no ve, pero 
 │   ├── js/                 Un módulo por función; config.js tiene los datos del evento
 │   ├── img/  svg/  audio/  Imágenes, ilustraciones y melodía de relleno
 │   └── vendor/             GSAP y sus plugins
+├── capturas/               Imágenes de este README
 ├── lista-privada/          Lista de confirmados para la anfitriona
 ├── sql/schema.sql          Tablas de la base de datos
 ├── logs/                   Aquí se crea app.log (no se sube a git)
