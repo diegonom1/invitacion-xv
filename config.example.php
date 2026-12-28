@@ -27,6 +27,17 @@ return [
         'ip_salt' => 'cambia_esta_clave',
     ],
 
+    // --- Lista privada (lista-privada/) --------------------------------------
+    // Aquí va el HASH de la contraseña, nunca la contraseña. Genera el tuyo con:
+    //   php -r "echo password_hash('tu_clave', PASSWORD_DEFAULT), PHP_EOL;"
+    // y pégalo entre comillas simples (con comillas dobles PHP cambiaría los $).
+    // El de abajo es solo un ejemplo: ninguna contraseña conocida lo abre.
+    'lista' => [
+        'password_hash'   => '$2y$10$TOIL4N.GX.UmpKKz4cCeSOsqH0WSKySj0dkU8fQVa4GwFs77jS7/G',
+        'max_intentos'    => 5,   // contraseñas incorrectas por IP…
+        'minutos_bloqueo' => 15,  // …dentro de este tiempo
+    ],
+
     // --- Formulario de confirmación (api/rsvp.php) ---------------------------
     // La fecha límite NO va aquí: se lee de assets/js/config.js (rsvp.fechaLimite).
     'rsvp' => [

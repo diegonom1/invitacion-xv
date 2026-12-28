@@ -84,7 +84,22 @@
   font-variant-numeric: lining-nums tabular-nums;
 }
 
-.lista__exportar { display: flex; justify-content: flex-end; }
+.lista__acciones {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: var(--space-3);
+}
+
+/* --- Entrar ---------------------------------------------------------------- */
+
+.lista__entrar {
+  display: grid;
+  justify-items: center;
+  gap: var(--space-5);
+  padding: var(--space-6) var(--space-5);
+}
+.lista__entrar .campo { width: 100%; }
 
 /* --- Herramientas ---------------------------------------------------------- */
 

@@ -30,7 +30,7 @@ function conexionBd(): PDO
     return $pdo;
 }
 
-/* --- Intentos (límite de envíos por IP) ----------------------------------- */
+/* --- Intentos (límite por IP del formulario y del inicio de sesión) -------- */
 
 /** Cuántos intentos de `tipo` hizo esta IP en los últimos `minutos`. */
 function contarIntentos(PDO $pdo, string $tipo, string $ipHash, int $minutos): int
@@ -67,4 +67,9 @@ function registrarIntento(PDO $pdo, string $tipo, string $ipHash): void
     $pdo->prepare('INSERT INTO intentos (tipo, ip_hash) VALUES (?, ?)')->execute([$tipo, $ipHash]);
     // Limpieza: la tabla solo sirve para ventanas cortas.
     $pdo->exec('DELETE FROM intentos WHERE creado_en < NOW() - INTERVAL 1 DAY');
+}
+
+function borrarIntentos(PDO $pdo, string $tipo, string $ipHash): void
+{
+    $pdo->prepare('DELETE FROM intentos WHERE tipo = ? AND ip_hash = ?')->execute([$tipo, $ipHash]);
 }

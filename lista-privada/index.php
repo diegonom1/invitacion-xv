@@ -1,34 +1,31 @@
 <?php
-// /lista-privada/ — lista de confirmados, SOLO LECTURA y sin contraseña.
+// /lista-privada/ — lista de confirmados, SOLO LECTURA y con contraseña.
 //
-// OJO: antes de publicar, renombra esta carpeta a algo difícil de adivinar
-// (en este repositorio el nombre es público) o ponle contraseña.
-// La protege únicamente lo difícil de adivinar la ruta: no se enlaza desde
-// ninguna parte del sitio, lleva noindex (meta + X-Robots-Tag) y
-// Referrer-Policy: no-referrer para que la ruta no se filtre en el Referer.
-// Para cambiar la ruta basta con renombrar la carpeta.
+// Sin sesión solo se ve el formulario de entrada (api/lib/sesion.php). Además
+// lleva noindex (meta + X-Robots-Tag) y no se enlaza desde la invitación.
 //
 // - Total, tabla, buscar y ordenar (lista.js, en el navegador). Cada
 //   invitado confirma solo por sí mismo: total de personas = filas.
 // - ?exportar=csv descarga la lista (UTF-8 con BOM para Excel).
-// - No acepta POST: no se puede modificar nada desde aquí.
+// - POST solo sirve para entrar y salir: no se puede modificar nada desde aquí.
 declare(strict_types=1);
 
 ini_set('display_errors', '0');
 
 require_once __DIR__ . '/../api/lib/comun.php';
 require_once __DIR__ . '/../api/lib/db.php';
+require_once __DIR__ . '/../api/lib/sesion.php';
 
 header('X-Robots-Tag: noindex, nofollow');
 header('Cache-Control: no-store');
 header('X-Content-Type-Options: nosniff');
 header('X-Frame-Options: DENY');
 header('Referrer-Policy: no-referrer');
-header("Content-Security-Policy: default-src 'self'; script-src 'self'; style-src 'self' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; form-action 'none'; frame-ancestors 'none'; base-uri 'none'");
+header("Content-Security-Policy: default-src 'self'; script-src 'self'; style-src 'self' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; form-action 'self'; frame-ancestors 'none'; base-uri 'none'");
 
 $metodo = $_SERVER['REQUEST_METHOD'] ?? 'GET';
-if ($metodo !== 'GET' && $metodo !== 'HEAD') {
-    header('Allow: GET, HEAD');
+if (!in_array($metodo, ['GET', 'HEAD', 'POST'], true)) {
+    header('Allow: GET, HEAD, POST');
     http_response_code(405);
     exit;
 }
@@ -41,9 +38,27 @@ if (!str_ends_with($ruta, '/') && !str_ends_with($ruta, '.php')) {
 }
 
 try {
+    $config = cargarConfig();
+    if (!is_string($config['lista']['password_hash'] ?? null) || $config['lista']['password_hash'] === '') {
+        throw new RuntimeException('Falta lista.password_hash en config.php (ver config.example.php)');
+    }
+    iniciarSesionSegura(substr($ruta, 0, strrpos($ruta, '/') + 1));
     $pdo = conexionBd();
     $quinceanera = datoDeConfigJs("/quinceanera:\\s*\\{[^}]*?nombre:\\s*'([^']+)'/s", 'quinceanera.nombre');
     $inicial = datoDeConfigJs("/quinceanera:\\s*\\{[^}]*?iniciales:\\s*'([^']+)'/s", 'quinceanera.iniciales');
+
+    if ($metodo === 'POST') {
+        atenderFormulario($pdo, $config, $quinceanera, $inicial);
+        exit;
+    }
+    if (!haySesion()) {
+        if (isset($_GET['exportar'])) {
+            http_response_code(401);
+        }
+        paginaEntrar($quinceanera, $inicial);
+        exit;
+    }
+
     $filas = $pdo->query(
         'SELECT nombre, apellido, mensaje, creado_en, actualizado_en
            FROM confirmaciones ORDER BY creado_en DESC, id DESC'
@@ -61,6 +76,70 @@ if (($_GET['exportar'] ?? '') === 'csv') {
 }
 
 paginaLista($filas, $quinceanera, $inicial);
+
+/* ============================================================================
+   Entrar y salir
+   ============================================================================ */
+
+function atenderFormulario(PDO $pdo, array $config, string $quinceanera, string $inicial): void
+{
+    if (!csrfValido()) {
+        http_response_code(403);
+        paginaEntrar($quinceanera, $inicial, 'La página caducó. Intenta de nuevo.');
+        return;
+    }
+
+    $accion = $_POST['accion'] ?? '';
+    if ($accion === 'salir') {
+        cerrarSesion();
+        header('Location: ./', true, 303);
+        return;
+    }
+    if ($accion !== 'entrar') {
+        http_response_code(400);
+        paginaEntrar($quinceanera, $inicial, 'No se pudo leer el envío. Intenta de nuevo.');
+        return;
+    }
+
+    $clave = is_string($_POST['clave'] ?? null) ? $_POST['clave'] : '';
+    [$resultado, $espera] = intentarEntrar($pdo, $config, $clave);
+    if ($resultado === 'ok') {
+        header('Location: ./', true, 303);
+    } elseif ($resultado === 'bloqueada') {
+        http_response_code(429);
+        header('Retry-After: ' . $espera);
+        $minutos = (int) ceil($espera / 60);
+        paginaEntrar($quinceanera, $inicial, sprintf(
+            'Demasiados intentos. Vuelve a probar en %d %s.', $minutos, $minutos === 1 ? 'minuto' : 'minutos'
+        ));
+    } else {
+        http_response_code(401);
+        paginaEntrar($quinceanera, $inicial, 'La contraseña no es correcta.');
+    }
+}
+
+function paginaEntrar(string $quinceanera, string $inicial, string $error = ''): void
+{
+    pagina('Lista privada', '
+<main class="lista lista--centro">
+  <header class="lista__cabecera">
+    <span class="monograma" aria-hidden="true">' . e($inicial) . '</span>
+    <p class="etiqueta">XV años de ' . e($quinceanera) . '</p>
+    <h1 class="lista__titulo">Lista privada</h1>
+  </header>
+  <form class="glass glass--destacada lista__entrar" method="post" action="./">
+    <input type="hidden" name="csrf" value="' . e($_SESSION['csrf'] ?? '') . '">
+    <input type="hidden" name="accion" value="entrar">
+    <div class="campo' . ($error !== '' ? ' campo--error' : '') . '">
+      <label class="campo__etiqueta" for="clave">Contraseña</label>
+      <input class="campo__control" id="clave" name="clave" type="password" autocomplete="current-password"
+             required autofocus' . ($error !== '' ? ' aria-invalid="true" aria-describedby="clave-error"' : '') . '>
+      <p class="campo__error" id="clave-error" role="alert">' . e($error) . '</p>
+    </div>
+    <button type="submit" class="boton-principal">Entrar</button>
+  </form>
+</main>');
+}
 
 /* ============================================================================
    CSV
@@ -152,7 +231,14 @@ function paginaLista(array $filas, string $quinceanera, string $inicial): void
       <p class="etiqueta texto-suave">' . ($personas === 1 ? 'Persona confirmada' : 'Personas confirmadas') . '</p>
     </div>
   </section>
-  ' . ($personas ? '<p class="lista__exportar"><a class="glass glass--boton" href="?exportar=csv" download>Exportar CSV</a></p>' : '') . '
+  <div class="lista__acciones">
+    ' . ($personas ? '<a class="glass glass--boton" href="?exportar=csv" download>Exportar CSV</a>' : '') . '
+    <form method="post" action="./">
+      <input type="hidden" name="csrf" value="' . e($_SESSION['csrf']) . '">
+      <input type="hidden" name="accion" value="salir">
+      <button type="submit" class="glass glass--boton">Cerrar sesión</button>
+    </form>
+  </div>
   ' . $tabla . '
 </main>';
     pagina('Lista de confirmados', $contenido, true);

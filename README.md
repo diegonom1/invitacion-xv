@@ -20,7 +20,7 @@ La demo está en GitHub Pages, que no ejecuta PHP. Ahí el formulario simula la 
 - **Código de vestimenta:** en su propia tarjeta con íconos.
 - **Agregar al calendario:** Google Calendar o archivo `.ics`.
 - **Confirmación de asistencia:** formulario con validación en vivo, aviso si falla la red y cierre automático en la fecha límite.
-- **Lista privada para la anfitriona:** total de confirmados, búsqueda, orden y exportación a CSV. Es de solo lectura.
+- **Lista privada para la anfitriona:** total de confirmados, búsqueda, orden y exportación a CSV. Pide contraseña y es de solo lectura.
 - **Accesibilidad:** navegación con teclado, textos para lectores de pantalla y respeto a `prefers-reduced-motion`.
 
 ## Capturas
@@ -66,15 +66,23 @@ La IP real no se guarda en la base de datos. Se guarda su HMAC-SHA256, calculado
 
 ### Rate limiting con la tabla `intentos`
 
-Cada envío que llega a este paso agrega una fila a `intentos` con el hash de la IP y la hora. Si una IP ya hizo 5 envíos en los últimos 60 minutos, la API responde `429` e indica cuánto esperar en la cabecera `Retry-After`. El máximo se cambia en `config.php`, y las filas de más de un día se borran solas.
+Cada envío que llega a este paso agrega una fila a `intentos` con el hash de la IP y la hora. Si una IP ya hizo 5 envíos en los últimos 60 minutos, la API responde `429` e indica cuánto esperar en la cabecera `Retry-After`. El máximo se cambia en `config.php`, y las filas de más de un día se borran solas. La misma tabla limita los intentos de inicio de sesión de la lista privada.
 
 ### Campo trampa antispam
 
 El formulario incluye un campo oculto (`sitio_web`) que una persona no ve, pero que muchos bots llenan. Si llega con contenido, la API responde como si todo hubiera salido bien y no guarda nada.
 
-### Lista privada
+### Inicio de sesión de la lista privada
 
-`lista-privada/` **no tiene contraseña**. Está pensada para protegerse con una ruta difícil de adivinar: ninguna página la enlaza y pide a los buscadores no indexarla. Como el nombre de la carpeta es público en este repositorio, **cámbialo o agrega una contraseña antes de publicar el sitio**.
+`lista-privada/` pide una contraseña antes de mostrar o exportar datos:
+
+- **Contraseña:** `config.php` guarda solo su hash, creado con `password_hash`, y PHP lo comprueba con `password_verify`.
+- **Sesión:** al entrar se genera un identificador nuevo con `session_regenerate_id`. La cookie es `HttpOnly` y `SameSite=Strict`, y también `Secure` cuando hay HTTPS.
+- **Límite de intentos:** después de 5 contraseñas incorrectas desde la misma IP en 15 minutos, responde `429` y hay que esperar, aunque la siguiente sea correcta. Usa la tabla `intentos` y el mismo HMAC de la IP. Ambos valores se cambian en `config.php`.
+- **Formularios:** entrar y salir llevan un token CSRF.
+- **Cerrar sesión:** el botón borra la sesión en el servidor y la cookie.
+
+La página tampoco se enlaza desde la invitación y pide a los buscadores no indexarla. Publica el sitio con HTTPS para que la contraseña viaje cifrada.
 
 ## Tecnologías
 
@@ -94,7 +102,7 @@ El formulario incluye un campo oculto (`sitio_web`) que una persona no ve, pero 
 ├── .htaccess               Bloqueo de archivos sensibles, compresión y caché
 ├── api/
 │   ├── rsvp.php            Recibe y guarda las confirmaciones
-│   └── lib/                Conexión, validación, hash de IP y avisos
+│   └── lib/                Conexión, validación, sesión, hash de IP y avisos
 ├── assets/
 │   ├── css/                Variables, base, componentes y animaciones
 │   ├── js/                 Un módulo por función; config.js tiene los datos del evento
@@ -132,11 +140,12 @@ Necesitas PHP 8.1+ con `pdo_mysql` y MySQL 8 o MariaDB.
    mysql -u tu_usuario -p invitacion_xv < sql/schema.sql
    ```
 
-4. Copia la plantilla y escribe en `config.php` tu base, usuario, contraseña y una clave para `ip_salt`:
+4. Copia la plantilla y escribe en `config.php` tu base, usuario, contraseña, una clave para `ip_salt` y el hash de la contraseña de la lista:
 
    ```bash
    cp config.example.php config.php
-   php -r "echo bin2hex(random_bytes(32)), PHP_EOL;"   # genera la clave
+   php -r "echo bin2hex(random_bytes(32)), PHP_EOL;"   # clave para ip_salt
+   php -r "echo password_hash('tu_clave', PASSWORD_DEFAULT), PHP_EOL;"   # hash para lista.password_hash
    ```
 
 5. Inicia el servidor:
