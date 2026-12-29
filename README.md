@@ -76,7 +76,7 @@ El formulario incluye un campo oculto (`sitio_web`) que una persona no ve, pero 
 
 `lista-privada/` pide una contraseña antes de mostrar o exportar datos:
 
-- **Contraseña:** `config.php` guarda solo su hash, creado con `password_hash`, y PHP lo comprueba con `password_verify`.
+- **Contraseña:** `config.php` guarda solo su hash, creado con `password_hash`, y PHP lo comprueba con `password_verify`. La plantilla lo trae vacío y, mientras no pongas el tuyo, la lista no se abre.
 - **Sesión:** al entrar se genera un identificador nuevo con `session_regenerate_id`. La cookie es `HttpOnly` y `SameSite=Strict`, y también `Secure` cuando hay HTTPS.
 - **Límite de intentos:** después de 5 contraseñas incorrectas desde la misma IP en 15 minutos, responde `429` y hay que esperar, aunque la siguiente sea correcta. Usa la tabla `intentos` y el mismo HMAC de la IP. Ambos valores se cambian en `config.php`.
 - **Formularios:** entrar y salir llevan un token CSRF.

@@ -39,8 +39,9 @@ if (!str_ends_with($ruta, '/') && !str_ends_with($ruta, '.php')) {
 
 try {
     $config = cargarConfig();
-    if (!is_string($config['lista']['password_hash'] ?? null) || $config['lista']['password_hash'] === '') {
-        throw new RuntimeException('Falta lista.password_hash en config.php (ver config.example.php)');
+    // Vacío o sin ser un hash (p. ej. la contraseña en texto plano): no se abre.
+    if (password_get_info((string) ($config['lista']['password_hash'] ?? ''))['algo'] === null) {
+        throw new RuntimeException('Falta un hash válido en lista.password_hash de config.php (ver config.example.php)');
     }
     iniciarSesionSegura(substr($ruta, 0, strrpos($ruta, '/') + 1));
     $pdo = conexionBd();
