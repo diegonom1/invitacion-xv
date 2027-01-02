@@ -12,6 +12,12 @@ Invitación web interactiva de XV años con confirmación de asistencia. Es una 
 
 La demo está en GitHub Pages, que no ejecuta PHP. Ahí el formulario simula la respuesta y no envía los datos. La lista privada solo funciona al correr el proyecto con PHP y MySQL.
 
+| | |
+|---|---|
+| **Uso real** | Se usó en un evento real y recibió más de 12 confirmaciones de asistencia. |
+| **Mi rol** | Proyecto individual. La construí por fases con asistencia de IA para escribir el código: definí qué debía hacer y cómo debía verse, probé cada fase y la publiqué para el evento. |
+| **Backend** | PHP y MySQL con consultas preparadas, IP guardada como HMAC, límite de envíos por IP, campo trampa antispam y lista privada con contraseña, sesión segura y token CSRF. |
+
 ## Funciones
 
 - **Animación de apertura:** un sobre con sello de cera que se rompe al tocarlo. La tarjeta sale, vuelan mariposas y empieza la música.
@@ -81,8 +87,13 @@ El formulario incluye un campo oculto (`sitio_web`) que una persona no ve, pero 
 - **Límite de intentos:** después de 5 contraseñas incorrectas desde la misma IP en 15 minutos, responde `429` y hay que esperar, aunque la siguiente sea correcta. Usa la tabla `intentos` y el mismo HMAC de la IP. Ambos valores se cambian en `config.php`.
 - **Formularios:** entrar y salir llevan un token CSRF.
 - **Cerrar sesión:** el botón borra la sesión en el servidor y la cookie.
+- **Exportación a CSV segura:** si un nombre o mensaje empieza con `=`, `+`, `-` o `@`, se le antepone un apóstrofo para que Excel no lo ejecute como fórmula.
 
 La página tampoco se enlaza desde la invitación y pide a los buscadores no indexarla. Publica el sitio con HTTPS para que la contraseña viaje cifrada.
+
+## Pruebas
+
+El cálculo del itinerario en vivo (qué momento está en curso, cuál sigue y cuánto falta) tiene 18 pruebas en `_dev/tests/itinerario.test.html`, que se corren en el navegador. Cubren casos como la medianoche del día del evento y el cierre exacto a las 2:00.
 
 ## Tecnologías
 
