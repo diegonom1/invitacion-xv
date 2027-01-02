@@ -1,5 +1,12 @@
 # Invitación web de XV años
 
+[![Demo en línea](https://img.shields.io/badge/demo-en%20l%C3%ADnea-2ea44f)](https://diegonom1.github.io/invitacion-xv/)
+![PHP 8.1+](https://img.shields.io/badge/PHP-8.1%2B-777BB4?logo=php&logoColor=white)
+![MySQL](https://img.shields.io/badge/MySQL-4479A1?logo=mysql&logoColor=white)
+![JavaScript](https://img.shields.io/badge/JavaScript-F7DF1E?logo=javascript&logoColor=black)
+![GSAP](https://img.shields.io/badge/GSAP-88CE02?logo=greensock&logoColor=black)
+[![Licencia MIT](https://img.shields.io/badge/licencia-MIT-blue)](LICENSE)
+
 Invitación web interactiva de XV años con confirmación de asistencia. Es una sola página pensada primero para el celular, porque se comparte por WhatsApp, y también se adapta a escritorio.
 
 > **Los datos personales se sustituyeron por datos de ejemplo.** Los nombres, lugares, fechas, enlaces de mapas y mensajes de este repositorio son ficticios. La canción original se cambió por una melodía de relleno.
